@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI工具箱 - 优化版预览</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; background: #f9fafb; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+        nav { background: white; border-bottom: 1px solid #e5e7eb; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(8px); background: rgba(255,255,255,0.9); }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
+        .logo { font-size: 1.5rem; font-weight: bold; display: flex; align-items: center; gap: 0.5rem; }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a { color: #6b7280; text-decoration: none; transition: color 0.2s; }
+        .nav-links a:hover { color: #2563eb; }
+        .hero { text-align: center; padding: 4rem 1rem; background: linear-gradient(to bottom, #eff6ff, transparent); }
+        .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; background: linear-gradient(to right, #2563eb, #9333ea); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { font-size: 1.25rem; color: #6b7280; max-width: 800px; margin: 0 auto 2rem; }
+        .btn { display: inline-block; padding: 0.75rem 1.5rem; border-radius: 9999px; font-weight: 500; text-decoration: none; transition: all 0.2s; }
+        .btn-primary { background: #2563eb; color: white; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-outline { border: 2px solid #2563eb; color: #2563eb; }
+        .btn-outline:hover { background: #eff6ff; }
+        .stats { background: #2563eb; color: white; padding: 1rem; text-align: center; }
+        .categories { padding: 3rem 1rem; }
+        .section-title { font-size: 1.875rem; font-weight: bold; margin-bottom: 0.5rem; }
+        .section-desc { color: #6b7280; margin-bottom: 2rem; }
+        .category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+        .category-card { background: white; border: 1px solid #e5e7eb; border-radius: 0.75rem; padding: 1.5rem; transition: all 0.2s; cursor: pointer; }
+        .category-card:hover { border-color: #2563eb; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+        .category-icon { font-size: 3rem; margin-bottom: 1rem; }
+        .category-card h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+        .category-card p { color: #6b7280; font-size: 0.875rem; }
+        .tools-section { padding: 3rem 1rem; background: white; }
+        .filter-tabs { display: flex; gap: 0.75rem; margin-bottom: 2rem; flex-wrap: wrap; }
+        .filter-tab { padding: 0.5rem 1rem; border-radius: 9999px; border: 1px solid #e5e7eb; background: white; color: #374151; cursor: pointer; transition: all 0.2s; font-size: 0.875rem; }
+        .filter-tab.active { background: #2563eb; color: white; border-color: #2563eb; }
+        .filter-tab:hover:not(.active) { border-color: #2563eb; }
+        .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+        .tool-card { background: white; border: 1px solid #e5e7eb; border-radius: 0.75rem; overflow: hidden; transition: all 0.2s; }
+        .tool-card:hover { box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); transform: translateY(-2px); }
+        .tool-image { height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; font-size: 4rem; }
+        .tool-image img { width: 100%; height: 100%; object-fit: cover; }
+        .tool-content { padding: 1.5rem; }
+        .tool-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+        .tool-title { font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .tool-price { padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; }
+        .price-free { background: #d1fae5; color: #065f46; }
+        .price-freemium { background: #dbeafe; color: #1e40af; }
+        .price-paid { background: #fef3c7; color: #92400e; }
+        .price-enterprise { background: #ede9fe; color: #5b21b6; }
+        .tool-desc { color: #6b7280; font-size: 0.875rem; margin-bottom: 1rem; line-height: 1.6; }
+        .tool-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+        .tool-tag { background: #f3f4f6; color: #4b5563; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; }
+        .tool-footer { display: flex; justify-content: space-between; align-items: center; font-size: 0.875rem; color: #6b7280; }
+        .tool-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+        .tool-actions a { flex: 1; text-align: center; padding: 0.5rem; border-radius: 0.5rem; font-weight: 500; text-decoration: none; font-size: 0.875rem; }
+        .tool-actions .trial { background: #2563eb; color: white; }
+        .tool-actions .trial:hover { background: #1d4ed8; }
+        .tool-actions .details { border: 1px solid #e5e7eb; color: #374151; }
+        .tool-actions .details:hover { border-color: #2563eb; color: #2563eb; }
+        footer { background: #1f2937; color: #9ca3af; padding: 3rem 1rem; text-align: center; }
+        .footer-content { max-width: 1200px; margin: 0 auto; }
+        .footer-links { display: flex; justify-content: center; gap: 2rem; margin: 1rem 0; flex-wrap: wrap; }
+        .footer-links a { color: #9ca3af; text-decoration: none; }
+        .footer-links a:hover { color: white; }
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hero h1 { font-size: 2rem; }
+            .tool-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container nav-content">
+            <div class="logo">
+                <span>🧰</span>
+                <span>AI工具箱</span>
+            </div>
+            <div class="nav-links">
+                <a href="#">首页</a>
+                <a href="#">文章</a>
+                <a href="#">分类</a>
+                <a href="#">关于</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="container">
+            <h1>发现最好用的AI工具与技巧</h1>
+            <p>深度测评、实战教程、真实对比。帮你找到真正能提升效率的AI工具。</p>
+            <div>
+                <a href="#" class="btn btn-primary">浏览文章 →</a>
+                <a href="#" class="btn btn-outline">按分类查看</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div class="container">
+            <p>⚡ 持续更新中 · 已收录 <strong>50+</strong> AI工具</p>
+        </div>
+    </section>
+
+    <section class="categories">
+        <div class="container">
+            <h2 class="section-title">工具分类</h2>
+            <p class="section-desc">按用途快速找到你需要的AI工具</p>
+            <div class="category-grid">
+                <div class="category-card">
+                    <div class="category-icon">✍️</div>
+                    <h3>AI写作</h3>
+                    <p>写作、翻译、润色</p>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon">💻</div>
+                    <h3>AI编程</h3>
+                    <p>代码生成、调试</p>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon">🎨</div>
+                    <h3>AI设计</h3>
+                    <p>图像、UI、视频</p>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon">⚡</div>
+                    <h3>AI效率</h3>
+                    <p>自动化、工作流</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="tools-section">
+        <div class="container">
+            <h2 class="section-title">精选工具</h2>
+            <p class="section-desc">我们精心挑选的最受欢迎AI工具</p>
+
+            <div class="filter-tabs">
+                <button class="filter-tab active">全部 (20)</button>
+                <button class="filter-tab">AI写作 (5)</button>
+                <button class="filter-tab">AI编程 (5)</button>
+                <button class="filter-tab">AI设计 (5)</button>
+                <button class="filter-tab">AI效率 (5)</button>
+            </div>
+
+            <div class="tool-grid" id="toolGrid">
+                <!-- 工具卡片将通过 JavaScript 动态生成 -->
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="logo" style="justify-content: center; margin-bottom: 1rem;">
+                <span>🧰</span>
+                <span>AI工具箱</span>
+            </div>
+            <p>© 2026 AI工具箱. 保留所有权利.</p>
+            <div class="footer-links">
+                <a href="#">首页</a>
+                <a href="#">文章</a>
+                <a href="#">分类</a>
+                <a href="#">关于</a>
+            </div>
+            <p style="margin-top: 1rem; font-size: 0.875rem;">
+                本网站包含 affiliate 链接。通过这些链接购买，我们可能会获得佣金。
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // 工具数据（包含图片）
+        const tools = [
+            {
+                id: "chatgpt",
+                name: "ChatGPT",
+                description: "OpenAI开发的强大对话AI，支持写作、编程、问答等多种任务",
+                category: "writing",
+                icon: "🤖",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/ChatGPT_logo.svg/120px-ChatGPT_logo.svg.png",
+                pricing: "freemium",
+                tags: ["对话", "写作", "编程"],
+                rating: 4.9,
+                reviews: 1250,
+                featured: true
+            },
+            {
+                id: "claude",
+                name: "Claude",
+                description: "Anthropic开发的安全可靠的AI助手，擅长长文本处理和复杂推理",
+                category: "writing",
+                icon: "🧠",
+                image: "https://claude.ai/favicon.svg",
+                pricing: "freemium",
+                tags: ["对话", "写作", "分析"],
+                rating: 4.8,
+                reviews: 890,
+                featured: true
+            },
+            {
+                id: "cursor",
+                name: "Cursor",
+                description: "AI驱动的代码编辑器，深度集成GPT-4，让编程效率提升10倍",
+                category: "coding",
+                icon: "⌨️",
+                image: "https://cursor.sh/favicon.svg",
+                pricing: "freemium",
+                tags: ["编辑器", "代码生成"],
+                rating: 4.9,
+                reviews: 890,
+                featured: true
+            },
+            {
+                id: "github-copilot",
+                name: "GitHub Copilot",
+                description: "你的AI编程伙伴，实时提供代码建议和自动补全",
+                category: "coding",
+                icon: "🐙",
+                image: "https://github.githubassets.com/images/modules/site/copilot/copilot-logo.svg",
+                pricing: "paid",
+                tags: ["代码补全", "协作"],
+                rating: 4.8,
+                reviews: 1200,
+                featured: true
+            },
+            {
+                id: "midjourney",
+                name: "Midjourney",
+                description: "目前最强的AI图像生成工具，艺术感十足",
+                category: "design",
+                icon: "🎨",
+                image: "https://www.midjourney.com/apple-touch-icon.png",
+                pricing: "paid",
+                tags: ["图像生成", "艺术"],
+                rating: 4.9,
+                reviews: 1500,
+                featured: true
+            },
+            {
+                id: "notion-ai",
+                name: "Notion AI",
+                description: "Notion笔记内的AI助手，写作、总结、翻译一条龙",
+                category: "productivity",
+                icon: "📓",
+                image: "https://www.notion.so/images/favicon.ico",
+                pricing: "paid",
+                tags: ["笔记", "知识管理"],
+                rating: 4.7,
+                reviews: 1560,
+                featured: true
+            }
+        ];
+
+        const pricingLabels = {
+            free: "免费",
+            freemium: "免费增值",
+            paid: "付费",
+            enterprise: "企业版"
+        };
+
+        const pricingColors = {
+            free: "price-free",
+            freemium: "price-freemium",
+            paid: "price-paid",
+            enterprise: "price-enterprise"
+        };
+
+        // 生成工具卡片
+        function renderTools(toolsToRender) {
+            const grid = document.getElementById('toolGrid');
+            grid.innerHTML = toolsToRender.map(tool => `
+                <div class="tool-card">
+                    <div class="tool-image">
+                        ${tool.image ? `<img src="${tool.image}" alt="${tool.name}" onerror="this.style.display='none'; this.parentElement.innerHTML='${tool.icon}';" />` : tool.icon}
+                    </div>
+                    <div class="tool-content">
+                        <div class="tool-header">
+                            <div>
+                                <h3 class="tool-title">${tool.name}</h3>
+                                <span class="tool-price ${pricingColors[tool.pricing]}">${pricingLabels[tool.pricing]}</span>
+                            </div>
+                            <span style="color: #f59e0b;">★ ${tool.rating}</span>
+                        </div>
+                        <p class="tool-desc">${tool.description}</p>
+                        <div class="tool-tags">
+                            ${tool.tags.slice(0, 3).map(tag => `<span class="tool-tag">#${tag}</span>`).join('')}
+                        </div>
+                        <div class="tool-footer">
+                            <span>${tool.reviews} 条评价</span>
+                            <span>收录于 ${tool.added_date || '2026-03-22'}</span>
+                        </div>
+                        <div class="tool-actions">
+                            <a href="${tool.affiliate_url || tool.url}" target="_blank" class="trial">立即试用</a>
+                            <a href="#" class="details">详情</a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 初始渲染
+        renderTools(tools);
+
+        // 搜索功能（简化版）
+        let searchTimeout;
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelector('.search-modal')?.remove();
+            }
+        });
+
+        // 过滤标签点击
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                const category = this.textContent.split(' ')[0];
+                if (category === '全部') {
+                    renderTools(tools);
+                } else {
+                    const filtered = tools.filter(t => {
+                        const catMap = {'AI写作': 'writing', 'AI编程': 'coding', 'AI设计': 'design', 'AI效率': 'productivity'};
+                        return t.category === catMap[category];
+                    });
+                    renderTools(filtered);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
